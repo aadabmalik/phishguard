@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishGuard</title>
+<style>
+:root{--blue:#2563eb;--navy:#0f2a5c;--bg:#f4f7fb;--card:#fff;--line:#e2e8f0;--text:#1e293b;--mut:#64748b;--g:#16a34a;--o:#ea8a0c;--r:#dc2626}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;flex-wrap:wrap;gap:8px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--navy)}
+.logo svg{width:30px;height:30px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--mut);font-size:14px;font-weight:600}
+nav button:hover{background:#eef2ff}nav button.active{background:var(--blue);color:#fff}
+main{max-width:980px;margin:24px auto;padding:0 16px}
+.hero{background:linear-gradient(135deg,#1d4ed8,#0f2a5c);color:#fff;border-radius:16px;padding:36px 28px;margin-bottom:20px}
+.hero h2{margin:0 0 8px;font-size:28px}.hero p{margin:0 0 18px;opacity:.92;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 3px rgba(15,42,92,.06);margin-bottom:16px}
+.card h3{margin:0 0 8px;color:var(--navy)}.card p{color:var(--mut);margin:6px 0}
+.btn{background:var(--blue);color:#fff;border:0;padding:11px 18px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{filter:brightness(1.08)}.btn.light{background:#eef2ff;color:var(--blue)}.btn.ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:12px}
+input[type=text],textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-size:15px;background:#fff;color:var(--text);font-family:inherit}
+input:focus,textarea:focus{outline:2px solid #bfdbfe;border-color:var(--blue)}
+textarea{height:150px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.page{display:none}.page.show{display:block}
+.err{color:var(--r);font-size:14px;margin-top:6px}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid #bfdbfe;border-top-color:var(--blue);border-radius:50%;animation:s .7s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+.verdict{display:flex;align-items:center;gap:16px;padding:16px;border-radius:12px;margin:14px 0}
+.verdict.safe{background:#dcfce7}.verdict.warn{background:#fef3c7}.verdict.bad{background:#fee2e2}
+.score{font-size:40px;font-weight:800}.safe .score,.safe .lab{color:var(--g)}.warn .score,.warn .lab{color:var(--o)}.bad .score,.bad .lab{color:var(--r)}
+.lab{font-size:20px;font-weight:700}
+.meter{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#22c55e 0,#22c55e 35%,#f59e0b 35%,#f59e0b 65%,#ef4444 65%);margin:18px 0 6px}
+.meter i{position:absolute;top:-5px;width:4px;height:22px;background:var(--navy);border-radius:2px;transition:left .5s}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.bk{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.bk div{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;word-break:break-all}
+.bk b{display:block;font-size:11px;color:var(--mut);text-transform:uppercase}
+.why{list-style:none;padding:0;margin:8px 0}.why li{padding:7px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.ml{background:#e0e7ff;color:#3730a3}.pill.rule{background:#f1f5f9;color:#334155}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{color:var(--mut);font-size:12px;text-transform:uppercase}
+.counters{display:flex;gap:12px;margin-bottom:12px}.counters div{background:#f8fafc;border:1px solid var(--line);padding:12px;border-radius:10px;flex:1;text-align:center}
+.counters b{font-size:24px;color:var(--navy)}
+.pbar{height:10px;background:#e2e8f0;border-radius:5px;overflow:hidden;margin:10px 0}.pbar div{height:100%;width:0;transition:width .3s}
+.banner{background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px;display:none}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 16px}
+.cm td{text-align:center;font-weight:700}
+</style></head><body>
+<header><div class="top"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#dbeafe"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="#16a34a"/></svg>PhishGuard</div><nav id="nav"></nav></div></header>
+<main>
+<div class="banner" id="banner">ML model file not loaded, so only rule-based checks are active. Open the site from its GitHub Pages link and make sure <b>phishguard_model.json</b> is uploaded next to index.html.</div>
+
+<section class="page show" id="home">
+<div class="hero"><h2>Check a link, an email and a password in seconds</h2>
+<p>A web tool that checks a link, an email, and a password, and tells the user if it is safe, and saves every detected attack in a log.</p>
+<button class="btn light" onclick="go('url')">Check a URL</button> <button class="btn light" onclick="go('report')">See model report</button></div>
+<div class="grid">
+<div class="card"><h3>URL Checker</h3><p>Machine learning model plus rule checks, with a clear list of reasons.</p><button class="btn small" onclick="go('url')">Open</button></div>
+<div class="card"><h3>Email Checker</h3><p>Scores spam and phishing wording in a pasted email.</p><button class="btn small" onclick="go('email')">Open</button></div>
+<div class="card"><h3>Password Checker</h3><p>Strength, common passwords and estimated crack time.</p><button class="btn small" onclick="go('pw')">Open</button></div>
+<div class="card"><h3>Attack Log</h3><p>Every detected attack is saved with the reasons.</p><button class="btn small" onclick="go('log')">Open</button></div>
+</div></section>
+
+<section class="page" id="url"><div class="card"><h3>URL Checker</h3>
+<p>Paste a link. The ML model scores the domain name and the rules inspect the whole link.</p>
+<input type="text" id="urlIn" placeholder="e.g. http://192.168.1.5/login" onkeydown="if(event.key==='Enter')checkUrl()">
+<div class="err" id="urlErr"></div>
+<div class="row"><button class="btn" onclick="checkUrl()">Check URL</button>
+<button class="btn ghost small" onclick="ex('https://www.google.com')">Normal site</button>
+<button class="btn ghost small" onclick="ex('https://www.github.com/torvalds/linux?tab=readme')">Normal with path</button>
+<button class="btn ghost small" onclick="ex('http://192.168.1.5/login')">IP address</button>
+<button class="btn ghost small" onclick="ex('http://bit.ly/3xYzAb')">Shortener</button>
+<button class="btn ghost small" onclick="ex('https://paypa1-secure-account123.top')">Lookalike</button>
+<button class="btn ghost small" onclick="ex('http://paypal.secure-login.verify-now.xyz/update')">Brand misuse</button></div>
+<div id="urlOut"></div></div>
+<div class="card"><h3>How it works</h3>
+<p><span class="pill ml">ML</span> A Logistic Regression model trained in Google Colab on the PhiUSIIL dataset (235,795 URLs) reads 15 features of the domain name, such as digit ratio, entropy and longest consonant run.</p>
+<p><span class="pill rule">Rules</span> 14 checks look at the whole link: IP address, HTTPS, @ symbol, length, shorteners, suspicious words, lookalike brands and more.</p>
+<p>Final score = 70% ML probability + 30% rule score. Safe is below 35, Suspicious is 35 to 64, Phishing is 65 or more.</p>
+<p><b>Limitations:</b> it does not check domain age, blacklists or page content. The domain-only model catches about 67% of phishing domains in testing, so the rules back it up. Some safe sites may be flagged and some phishing missed.</p></div></section>
+
+<section class="page" id="email"><div class="card"><h3>Email Checker</h3>
+<textarea id="emIn" placeholder="Paste the email text here"></textarea><div class="err" id="emErr"></div>
+<div class="row"><button class="btn" onclick="checkEmail()">Check Email</button>
+<button class="btn ghost small" onclick="emIn.value='URGENT! Your account is suspended. Verify your password immediately at http://bit.ly/xyz to claim your prize!!!'">Example: scam</button>
+<button class="btn ghost small" onclick="emIn.value='Hi, the meeting is at 3 pm tomorrow. See you there.'">Example: normal</button></div>
+<div id="emOut"></div></div></section>
+
+<section class="page" id="pw"><div class="card"><h3>Password Checker</h3>
+<p>Do not enter your real password. Use test passwords only. Nothing is stored or sent.</p>
+<input type="text" id="pwIn" oninput="checkPw()" placeholder="Type a test password" autocomplete="off">
+<div class="pbar"><div id="bar"></div></div><div id="pwOut"></div></div></section>
+
+<section class="page" id="log"><div class="card"><h3>Attack Log</h3>
+<div class="counters"><div><b id="cT">0</b><br>Total checks</div><div><b id="cA">0</b><br>Attacks detected</div></div>
+<div class="row"><select id="flt" onchange="renderLog()" style="max-width:180px"><option value="">All types</option><option>URL</option><option>Email</option><option>Password</option></select>
+<button class="btn ghost small" onclick="dl()">Download CSV</button><button class="btn ghost small" onclick="clr()">Clear log</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Type</th><th>Input</th><th>Score</th><th>Label</th><th>Reasons</th></tr></thead><tbody id="tb"></tbody></table></div></div></section>
+
+<section class="page" id="report"><div class="card"><h3>Model Report: URL detection</h3>
+<p><b>Dataset:</b> PhiUSIIL Phishing URL Dataset, 235,795 URLs (134,850 legitimate, 100,945 phishing).</p>
+<p><b>Language and tools:</b> Python, pandas and scikit-learn in Google Colab. Prediction runs in JavaScript in the browser.</p>
+<p><b>Method:</b> 80% training, 20% testing (47,159 URLs, stratified). 15 domain-only features, standardised. Models compared: Logistic Regression and Random Forest (50 trees, depth 10).</p>
+<p><b>Why domain only:</b> in this dataset every legitimate URL is a bare homepage with HTTPS and no path, so path-based features would be biased. Paths and queries are checked by the rules instead.</p></div>
+<div class="card"><h3>Results</h3>
+<table><thead><tr><th>Model</th><th>Accuracy</th><th>Phishing precision</th><th>Phishing recall</th></tr></thead>
+<tbody><tr><td>Logistic Regression (used on site)</td><td>84.29%</td><td>0.94</td><td>0.67</td></tr>
+<tr><td>Random Forest</td><td>85.24%</td><td>0.95</td><td>0.69</td></tr></tbody></table>
+<h3 style="margin-top:18px">Confusion matrix: Logistic Regression</h3>
+<table class="cm" style="max-width:420px"><tr><th></th><th>Predicted phishing</th><th>Predicted legitimate</th></tr>
+<tr><th>Actual phishing</th><td>13,596</td><td>6,593</td></tr><tr><th>Actual legitimate</th><td>816</td><td>26,154</td></tr></table>
+<p id="featList"></p></div></section>
+</main>
+<footer>PhishGuard | Information Security project | Group members: ______ | Supervisor: ______</footer>
+
+<script>
+const pages=[['home','Home'],['url','URL Checker'],['email','Email'],['pw','Password'],['log','Attack Log'],['report','Model Report']];
+const nav=document.getElementById('nav');
+pages.forEach(([id,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.id=id;b.onclick=()=>go(id);nav.appendChild(b);});
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));document.getElementById(id).classList.add('show');
+nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.id===id));if(id==='log')renderLog();window.scrollTo(0,0);}
+go('home');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let LOG=JSON.parse(localStorage.getItem('pg_log')||'[]'),TOTAL=+localStorage.getItem('pg_total')||0;
+function addLog(type,inp,score,label,attack,reasons){TOTAL++;if(attack)LOG.unshift({t:new Date().toLocaleString(),type,inp,score,label,reasons});
+localStorage.setItem('pg_log',JSON.stringify(LOG));localStorage.setItem('pg_total',TOTAL);}
+function verdict(score,label,cls){return `<div class="verdict ${cls}"><div class="score">${score}</div><div><div class="lab">${label}</div><div style="font-size:13px;color:#475569">Risk score out of 100</div></div></div>
+<div class="meter"><i style="left:calc(${score}% - 2px)"></i></div><div class="scale"><span>0 Safe</span><span>35</span><span>65</span><span>100 Phishing</span></div>`;}
+function loading(el){document.getElementById(el).innerHTML='<p><span class="spin"></span>Analyzing...</p>';}
+
+let MODEL=null;
+fetch('phishguard_model.json').then(r=>r.json()).then(m=>{MODEL=m;document.getElementById('featList').innerHTML='<b>Features used:</b> '+m.features.join(', ');}).catch(()=>{document.getElementById('banner').style.display='block';});
+
+const SUSP=["login","verify","update","secure","account","bank","free","bonus","signin","confirm","password"];
+const SHORT=["bit.ly","tinyurl.com","goo.gl","t.co","cutt.ly","ow.ly","is.gd"];
+const BADTLD=["xyz","tk","top","ml","ga","cf","gq","icu","click"];
+const BRANDS=["paypal","google","facebook","amazon","microsoft","apple","netflix","instagram","whatsapp"];
+function hostFeatures(host){
+ host=host.toLowerCase();const parts=host.split('.');const tld=parts[parts.length-1]||'';
+ const digits=(host.match(/\d/g)||[]).length;const n=Math.max(host.length,1);
+ const cnt={};for(const c of host)cnt[c]=(cnt[c]||0)+1;let ent=0;for(const k in cnt){const p=cnt[k]/n;ent-=p*Math.log2(p);}
+ const letters=host.match(/[a-z]/g)||[];const vowels=letters.filter(c=>'aeiou'.includes(c)).length;
+ const runs=host.match(/[b-df-hj-np-tv-z]+/g)||[];
+ return {host_length:host.length,num_dots:(host.match(/\./g)||[]).length,num_hyphens:(host.match(/-/g)||[]).length,num_digits:digits,digit_ratio:digits/n,
+ num_subdomains:Math.max(parts.length-2,0),is_ip:/^\d{1,3}(\.\d{1,3}){3}$/.test(host)?1:0,bad_tld:BADTLD.includes(tld)?1:0,tld_length:tld.length,
+ longest_label:Math.max(...parts.map(p=>p.length)),num_suspicious_words:SUSP.filter(w=>host.includes(w)).length,is_shortener:SHORT.includes(host)?1:0,
+ entropy:ent,vowel_ratio:vowels/Math.max(letters.length,1),max_consonant_run:runs.reduce((a,r)=>Math.max(a,r.length),0)};}
+function mlPhishProb(host){if(!MODEL)return null;const f=hostFeatures(host);let z=MODEL.intercept;
+ MODEL.features.forEach((k,i)=>{z+=MODEL.coef[i]*((f[k]-MODEL.mean[i])/MODEL.scale[i]);});return 1-1/(1+Math.exp(-z));}
+function registrable(host){const p=host.split('.');if(p.length>=3&&p[p.length-1].length===2&&['co','com','org','net','gov','ac','edu'].includes(p[p.length-2]))return p.slice(-3).join('.');return p.slice(-2).join('.');}
+
+const RULES=[
+ {n:'Uses an IP address instead of a domain',pts:25,t:c=>/^\d{1,3}(\.\d{1,3}){3}$/.test(c.host)},
+ {n:'URL is very long (over 75 characters)',pts:10,t:c=>c.u.length>75},
+ {n:'Contains an @ symbol',pts:15,t:c=>c.u.includes('@')},
+ {n:'Uses HTTPS',pts:15,t:c=>c.p.protocol!=='https:',inv:true},
+ {n:'Has more than 3 dots in the domain',pts:10,t:c=>(c.host.match(/\./g)||[]).length>3},
+ {n:'Has more than 2 hyphens in the domain',pts:10,t:c=>(c.host.match(/-/g)||[]).length>2},
+ {n:'Contains suspicious words (login, verify, bank...)',pts:c=>Math.min(c.words.length*10,20),t:c=>c.words.length>0,d:c=>c.words.join(', ')},
+ {n:'Uses a URL shortener',pts:15,t:c=>SHORT.includes(c.host)},
+ {n:'Uses a risky domain ending (.xyz, .tk, .top...)',pts:10,t:c=>BADTLD.includes(c.host.split('.').pop())},
+ {n:'Has encoded characters (%)',pts:5,t:c=>c.u.includes('%')},
+ {n:'Has // inside the path',pts:10,t:c=>c.p.pathname.includes('//')},
+ {n:'Uses an unusual port number',pts:10,t:c=>c.p.port!==''},
+ {n:'Imitates a known brand (like paypa1 or g00gle)',pts:20,t:c=>!!c.look,d:c=>c.look},
+ {n:'Uses a brand name outside its real domain',pts:20,t:c=>!!c.misuse,d:c=>c.misuse}
+];
+function analyse(u){
+ let raw=u.trim();const p=new URL(/^https?:\/\//i.test(raw)?raw:'http://'+raw);const host=p.hostname.toLowerCase();
+ const low=raw.toLowerCase();const words=SUSP.filter(w=>low.includes(w));
+ const norm=host.replace(/0/g,'o').replace(/1/g,'l').replace(/3/g,'e').replace(/5/g,'s').replace(/4/g,'a');
+ const look=(BRANDS.find(b=>norm.includes(b)&&!host.includes(b))||'');
+ const reg=registrable(host);const misuse=(BRANDS.find(b=>host.includes(b)&&!reg.includes(b))||'');
+ const c={u:raw,p,host,words,look,misuse};let score=0;const res=[];
+ RULES.forEach(r=>{const hit=r.t(c);const pts=hit?(typeof r.pts==='function'?r.pts(c):r.pts):0;
+  const bad=r.inv?hit:hit;score+=pts;
+  res.push(r.inv?{ok:!hit,text:hit?'Does not use HTTPS (+'+pts+')':'Uses HTTPS'}:{ok:!hit,text:hit?r.n+(r.d?': '+r.d(c):'')+' (+'+pts+')':'No: '+r.n.charAt(0).toLowerCase()+r.n.slice(1)});});
+ score=Math.min(score,100);
+ const sub=host.split('.').slice(0,-Math.max(reg.split('.').length,2)).join('.');
+ return {p,host,score,res,reg,sub};}
+
+function ex(u){urlIn.value=u;checkUrl();}
+function checkUrl(){const raw=urlIn.value.trim();const err=document.getElementById('urlErr');err.textContent='';
+ if(!raw){err.textContent='Please enter a URL.';return;}
+ if(/\s/.test(raw)){err.textContent='A URL cannot contain spaces.';return;}
+ let a;try{a=analyse(raw);if(!a.host.includes('.')&&!/^\d/.test(a.host))throw 0;}catch(e){err.textContent='This does not look like a valid URL. Example: https://example.com';return;}
+ loading('urlOut');setTimeout(()=>{
+  const ml=mlPhishProb(a.host);const mlPct=ml===null?null:Math.round(ml*100);
+  const final=mlPct===null?a.score:Math.round(0.7*mlPct+0.3*a.score);
+  const lo=mlPct===null?30:35,hi=mlPct===null?60:65;
+  const label=final<lo?'Safe':final<hi?'Suspicious':'Phishing';const cls=final<lo?'safe':final<hi?'warn':'bad';
+  const p=a.p;const bk=[['Protocol',p.protocol.replace(':','')],['Subdomain',a.sub||'none'],['Domain',a.reg],['Path',p.pathname==='/'?'none':p.pathname],['Query',p.search||'none']];
+  const why=a.res.map(r=>`<li>${r.ok?'✅':'❌'} ${esc(r.text)}</li>`).join('');
+  document.getElementById('urlOut').innerHTML=verdict(final,label,cls)+
+   `<div class="bk">${bk.map(b=>`<div><b>${b[0]}</b>${esc(b[1])}</div>`).join('')}</div>
+   <p><span class="pill ml">ML</span> Phishing probability for the domain: <b>${mlPct===null?'model not loaded':mlPct+'%'}</b> &nbsp; <span class="pill rule">Rules</span> Rule score: <b>${a.score}/100</b></p>
+   <h4 style="margin:14px 0 4px">Why this result?</h4><ul class="why">${why}</ul>`;
+  const reasons=a.res.filter(r=>!r.ok).map(r=>r.text);if(mlPct!==null)reasons.unshift('ML domain probability '+mlPct+'%');
+  addLog('URL',raw.slice(0,70),final,label,final>=lo,reasons.join('; '));},500);}
+
+function checkEmail(){const e=emIn.value;const err=document.getElementById('emErr');err.textContent='';if(!e.trim()){err.textContent='Please paste an email first.';return;}
+ loading('emOut');setTimeout(()=>{let s=0;const r=[];const t=e.toLowerCase();
+ const ur=(t.match(/urgent|act now|immediately|suspended|verify your account|limited time/g)||[]);const a=Math.min(ur.length*10,30);if(a){s+=a;r.push('Urgent language: '+[...new Set(ur)].join(', ')+' (+'+a+')');}
+ if(/password|otp|pin\b|card number|bank details|cvv/.test(t)){s+=25;r.push('Asks for sensitive information (+25)');}
+ const links=t.match(/https?:\/\/\S+|www\.\S+/g)||[];if(links.length){s+=10;r.push('Contains link(s) (+10)');}
+ if(links.some(l=>/bit\.ly|tinyurl|goo\.gl|cutt\.ly|\d{1,3}(\.\d{1,3}){3}/.test(l))){s+=15;r.push('Shortened or IP-based link (+15)');}
+ if(/winner|prize|lottery|free money|congratulations/.test(t)){s+=15;r.push('Prize or lottery wording (+15)');}
+ const caps=(e.match(/[A-Z]/g)||[]).length/Math.max(e.length,1);if(caps>0.3||(e.match(/!/g)||[]).length>2){s+=10;r.push('Too many capitals or exclamation marks (+10)');}
+ s=Math.min(s,100);const l=s<30?'Safe':s<60?'Suspicious':'Spam / Phishing';const cls=s<30?'safe':s<60?'warn':'bad';
+ document.getElementById('emOut').innerHTML=verdict(s,l,cls)+'<h4 style="margin:14px 0 4px">Why this result?</h4><ul class="why">'+(r.map(x=>'<li>❌ '+esc(x)+'</li>').join('')||'<li>✅ No red flags found</li>')+'</ul>';
+ addLog('Email',e.slice(0,70),s,l,s>=30,r.join('; '));},500);}
+
+const COMMON=['123456','password','qwerty','admin','12345678','111111','abc123','letmein','welcome','iloveyou','123456789','1234567890','monkey','dragon','football','login','passw0rd','master','sunshine','princess','000000','123123','654321','superman','qazwsx','trustno1','hello','freedom','whatever','shadow'];
+let pt;function checkPw(){const p=pwIn.value;if(!p){pwOut.innerHTML='';bar.style.width=0;return;}let s=0;const r=[];let pools=0;
+ if(p.length>=12)s+=30;else if(p.length>=8)s+=15;else r.push('Use at least 8 characters (12 or more is better)');
+ if(/[a-z]/.test(p)){s+=15;pools+=26;}else r.push('Add lowercase letters');if(/[A-Z]/.test(p)){s+=15;pools+=26;}else r.push('Add uppercase letters');
+ if(/\d/.test(p)){s+=15;pools+=10;}else r.push('Add numbers');if(/[^A-Za-z0-9]/.test(p)){s+=15;pools+=32;}else r.push('Add symbols');
+ if(COMMON.includes(p.toLowerCase())){s=Math.min(s,10);r.unshift('This is a very common password');}
+ s=Math.min(s,100);const secs=Math.pow(pools||1,p.length)/1e10;
+ const tm=secs<1?'instantly':secs<60?Math.round(secs)+' seconds':secs<3600?Math.round(secs/60)+' minutes':secs<86400?Math.round(secs/3600)+' hours':secs<31536000?Math.round(secs/86400)+' days':secs<3.15e9?Math.round(secs/31536000)+' years':'centuries or more';
+ const l=s<40?'Weak':s<75?'Medium':'Strong';bar.style.width=s+'%';bar.style.background=s<40?'#dc2626':s<75?'#ea8a0c':'#16a34a';
+ pwOut.innerHTML=`<p><b>${l}</b> (score ${s}/100). Estimated time to crack: <b>${tm}</b></p><ul class="why">${r.map(x=>'<li>💡 '+esc(x)+'</li>').join('')||'<li>✅ Looks good</li>'}</ul>`;
+ clearTimeout(pt);pt=setTimeout(()=>addLog('Password','hidden',s,l,s<40,r.join('; ')),1200);}
+
+function renderLog(){const f=flt.value;tb.innerHTML=LOG.filter(x=>!f||x.type===f).map(x=>`<tr><td>${esc(x.t)}</td><td>${x.type}</td><td>${esc(x.inp)}</td><td>${x.score}</td><td>${x.label}</td><td>${esc(x.reasons||'')}</td></tr>`).join('');cT.textContent=TOTAL;cA.textContent=LOG.length;}
+function clr(){LOG=[];TOTAL=0;localStorage.setItem('pg_log','[]');localStorage.setItem('pg_total',0);renderLog();}
+function dl(){const c='Time,Type,Input,Score,Label,Reasons\n'+LOG.map(x=>[x.t,x.type,'"'+x.inp.replace(/"/g,'""')+'"',x.score,x.label,'"'+(x.reasons||'').replace(/"/g,'""')+'"'].join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='phishguard_log.csv';a.click();}
+</script></body></html>
